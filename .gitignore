@@ -1,0 +1,10 @@
+__pycache__/
+
+# Lo que cada uno elige, y el detalle si algo falla
+ajustes.txt
+error.txt
+
+# Se vuelve a hacer con dibujo/animar.py
+dibujo/animaciones/
+dibujo/animaciones.html
+dibujo/bocetos/

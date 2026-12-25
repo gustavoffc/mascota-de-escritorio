@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Animaciones</title>
+<style>
+  body { margin: 0; background: #26384f; color: #eef3fa; font: 17px/1.45 "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: auto; padding: 28px 20px 40px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 26px 18px; }
+  h1 { grid-column: 1 / -1; font-size: 26px; margin: 0; }
+  section { grid-column: 1 / -1; }
+  section p { margin: 10px 0 0; color: #b9c8dc; }
+  #zona { height: 430px; border: 0; border-radius: 10px; background: #35506f; touch-action: none; }
+  h2 { grid-column: 1 / -1; font-size: 21px; margin: 22px 0 -6px; }
+  button { display: flex; flex-direction: column; justify-content: end; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #ffcf5c; outline-offset: 6px; border-radius: 4px; }
+  canvas { width: 100%; display: block; border-bottom: 5px solid #16263a; }
+  b { margin-top: 10px; font-size: 19px; }
+  span { color: #b9c8dc; }
+  .pausada canvas { opacity: .55; }
+  @media (max-width: 720px) { button { grid-column: 1 / -1 !important; } }
+</style>
+<main><h1>Los cinco</h1>
+  <section>
+    <canvas id="zona" height="430"></canvas>
+    <p>Caminan solos. Agarralos y tiralos con el mouse, o hacé clic para que salten.</p>
+  </section></main>
+<script>
+const INDICE = /*INDICE*/;
+// [escena, columnas que ocupa de 6, cuándo pasa, qué hacen]
+const SECCIONES = {
+  "Según cómo está la compu (tocá una para pausarla)": [
+    ["que-calor", 3, "Muy caliente", "Komugi se derrite. Fuyu, por fin, está feliz."],
+    ["poca-bateria", 3, "Poca batería", "Raika se apaga hasta que la enchufan. Nemu está siempre así."],
+    ["sin-nadie", 6, "No hay nadie", "Duermen bajo la misma frazada. Mikan tarda en darse cuenta."],
+    ["sin-memoria", 2, "Sin memoria", "Komugi comió de más."],
+    ["lag", 2, "Terminó la partida", "Raika nunca pierde: fue el lag."],
+    ["merienda", 2, "Todo normal", "Komugi merienda y festeja."],
+  ],
+  "Cuando están tranquilos": [
+    ["la-ola", 6, "Hacen la ola", "Nemu se durmió. Mikan salta a su manera."],
+    ["parpadeo", 3, "El que parpadea pierde", "Raika contra Mikan. No tiene chances."],
+    ["torre", 3, "La torre", "Komugi apila mandarinas. A Mikan no le importa."],
+    ["una-partida", 3, "¿Una partida?", "Nemu dice que sí y se duerme en el acto."],
+    ["un-mate", 3, "¿Un mate?", "Para Komugi, que vive a medialunas, es muy amargo."],
+    ["abrazo", 3, "Tengo frío", "Fuyu descubre que Mikan es calentito."],
+    ["cabezazo", 2, "La siesta", "Nemu se duerme arriba del mate."],
+  ],
+};
+const main = document.querySelector("main"), crear = (que, datos) => Object.assign(document.createElement(que), datos), escenas = new Map();
+// Cada imagen se carga cuando la escena está en pantalla y se suelta cuando no
+const vigia = new IntersectionObserver(cambios => cambios.forEach(({target, isIntersecting}) => {
+  const e = escenas.get(target);
+  e.hoja = isIntersecting ? e.hoja ?? crear("img", {src: `animaciones/${e.nombre}.png`}) : null;
+}), {rootMargin: "150px"});
+for (const [titulo, lista] of Object.entries(SECCIONES)) {
+  main.append(crear("h2", {textContent: titulo}));
+  for (const [nombre, lugar, cuando, que] of lista) {
+    const d = INDICE[nombre], boton = document.createElement("button"), lienzo = crear("canvas", {width: d.ancho, height: d.alto});
+    boton.style.gridColumn = `span ${lugar}`;
+    lienzo.style.maxWidth = d.ancho + "px";
+    boton.append(lienzo, crear("b", {textContent: cuando}), crear("span", {textContent: que}));
+    boton.onclick = () => boton.classList.toggle("pausada");
+    main.append(boton);
+    escenas.set(boton, {nombre, d, pincel: lienzo.getContext("2d"), n: 0, hoja: null});
+    vigia.observe(boton);
+  }
+}
+setInterval(() => {
+  for (const [boton, e] of escenas) {
+    if (!e.hoja?.complete || !e.hoja.naturalWidth || boton.classList.contains("pausada")) continue;
+    const {ancho, alto, columnas, cuadros} = e.d;
+    e.pincel.clearRect(0, 0, ancho, alto);
+    e.pincel.drawImage(e.hoja, e.n % columnas * ancho, Math.floor(e.n / columnas) * alto, ancho, alto, 0, 0, ancho, alto);
+    e.n = (e.n + 1) % cuadros;
+  }
+}, 1000 / 12);
+</script>
+<script>
+/*ZONA*/</script>
+</html>
